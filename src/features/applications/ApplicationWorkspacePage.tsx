@@ -17,7 +17,12 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { OverviewTab } from './OverviewTab';
 import { JobDescriptionTab } from '@/features/job-descriptions/JobDescriptionTab';
 import { CompanyResearchTab } from '@/features/company-research/CompanyResearchTab';
+import { SelectionRoundsTab } from '@/features/selection-rounds/SelectionRoundsTab';
+import { CommunicationsTab } from '@/features/communications/CommunicationsTab';
+import { PreparationTab } from '@/features/preparation/PreparationTab';
 import { ApplicationResumeTab } from '@/features/resumes/ApplicationResumeTab';
+import { ResourcesTab } from '@/features/resources/ResourcesTab';
+import { InterviewExperienceTab } from '@/features/interview-experiences/InterviewExperienceTab';
 import { TimelineTab } from '@/features/timeline/TimelineTab';
 import { cn } from '@/lib/utils';
 
@@ -209,15 +214,15 @@ export function ApplicationWorkspacePage() {
       {activeTab === 'overview' && <OverviewTab application={app} />}
       {activeTab === 'jd' && <JobDescriptionTab applicationId={app.id} />}
       {activeTab === 'research' && <CompanyResearchTab applicationId={app.id} />}
-      {activeTab === 'resume' && <ApplicationResumeTab applicationId={app.id} />}
-      {activeTab === 'timeline' && <TimelineTab applicationId={app.id} />}
-      {!['overview', 'jd', 'research', 'resume', 'timeline'].includes(activeTab) && (
-        <EmptyState
-          icon={Layers}
-          title={`${tabs.find((t) => t.id === activeTab)?.label} tab`}
-          description="This workspace tab will be wired in Phase 7 with full rich text editing, uploads, and persistence."
-        />
+      {activeTab === 'rounds' && <SelectionRoundsTab applicationId={app.id} />}
+      {activeTab === 'communications' && (
+        <CommunicationsTab applicationId={app.id} isCampus={isCampus} />
       )}
+      {activeTab === 'preparation' && <PreparationTab applicationId={app.id} />}
+      {activeTab === 'resume' && <ApplicationResumeTab applicationId={app.id} />}
+      {activeTab === 'resources' && <ResourcesTab applicationId={app.id} />}
+      {activeTab === 'experience' && <InterviewExperienceTab applicationId={app.id} />}
+      {activeTab === 'timeline' && <TimelineTab applicationId={app.id} />}
 
       <ConfirmDialog
         open={deleteConfirmOpen}

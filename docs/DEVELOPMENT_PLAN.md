@@ -52,12 +52,12 @@
 - [x] **Gate:** Immutability & storage-path tests pass
 
 ## Phase 7 — Recruitment Preparation
-- [ ] Custom Selection Rounds tab (CRUD, dnd-kit reorder, 10 statuses, fail/clear prompts)
-- [ ] TNP Messages / Communication tab (rich text, pin, search, attachments)
-- [ ] Preparation tab (progress bar, Plan editor, Tasks CRUD/reorder/round-link, Notes editor)
-- [ ] Resources tab (links + private file uploads)
-- [ ] Interview Experience tab (structured post-round entries)
-- [ ] **Gate:** Progress math & round ordering tests pass
+- [x] Custom Selection Rounds tab (CRUD, dnd-kit reorder, 10 statuses, fail/clear prompts)
+- [x] TNP Messages / Communication tab (rich text, pin, search, attachments)
+- [x] Preparation tab (progress bar, Plan editor, Tasks CRUD/reorder/round-link, Notes editor)
+- [x] Resources tab (links + private file uploads)
+- [x] Interview Experience tab (structured post-round entries)
+- [x] **Gate:** Progress math & round ordering tests pass
 
 ## Phase 8 — Productivity (Dashboard, Calendar, Tasks, Reminders, Search)
 - [ ] Global Calendar (FullCalendar Month/Week/Day/Agenda + manual events + timezone)
