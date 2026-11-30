@@ -12,6 +12,8 @@ A private, high-craft personal placement & job application operating system buil
 ![Supabase](https://img.shields.io/badge/Supabase-Postgres_%2B_RLS_%2B_Storage-09090B?style=flat-square&logo=supabase&logoColor=C5F82A)
 ![Vercel](https://img.shields.io/badge/Deploy-Vercel-09090B?style=flat-square&logo=vercel&logoColor=C5F82A)
 
+**Live App:** [placepilot-ashen.vercel.app](https://placepilot-ashen.vercel.app/)
+
 </div>
 
 ---
