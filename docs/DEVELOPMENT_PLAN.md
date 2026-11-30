@@ -45,11 +45,11 @@
 - [x] **Gate:** Autosave race-condition & sanitization tests pass
 
 ## Phase 6 — Resume Vault
-- [ ] Resume collections & immutable `resume_versions` upload (PDF/DOCX to private `resumes` bucket)
-- [ ] PDF inline preview (signed URL) + download + default resume + archive/restore
-- [ ] Application-specific Resume tab (link from vault, upload company-specific, mark submitted, history)
-- [ ] Hard-delete protection for referenced versions
-- [ ] **Gate:** Immutability & storage-path tests pass
+- [x] Resume collections & immutable `resume_versions` upload (PDF/DOCX to private `resumes` bucket)
+- [x] PDF inline preview (signed URL) + download + default resume + archive/restore
+- [x] Application-specific Resume tab (link from vault, upload company-specific, mark submitted, history)
+- [x] Hard-delete protection for referenced versions
+- [x] **Gate:** Immutability & storage-path tests pass
 
 ## Phase 7 — Recruitment Preparation
 - [ ] Custom Selection Rounds tab (CRUD, dnd-kit reorder, 10 statuses, fail/clear prompts)

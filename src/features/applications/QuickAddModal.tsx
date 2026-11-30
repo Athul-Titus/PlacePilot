@@ -1,12 +1,14 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { useQuery } from '@tanstack/react-query';
 import { AlertTriangle, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { APPLICATION_STATUSES, CAMPUS_TYPES } from '@/types/domain';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useApplications, useCreateApplication } from '@/hooks/useApplications';
+import { getDefaultResumeVersionId, listAllResumeVersions } from '@/services/resumes';
 import { findDuplicateApplications } from '@/utils/normalise';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -28,6 +30,7 @@ const quickAddSchema = z.object({
   jobId: z.string().trim().optional(),
   appliedDate: z.string().optional(),
   status: z.enum(APPLICATION_STATUSES),
+  resumeVersionId: z.string().optional(),
   fullDescription: z.string().optional(),
 });
 
@@ -46,6 +49,16 @@ export function QuickAddModal({
 }: QuickAddModalProps) {
   const { user } = useAuth();
   const { data: existingApps = [] } = useApplications({ includeArchived: true });
+  const { data: resumeVersions = [] } = useQuery({
+    queryKey: ['resume-versions-all'],
+    queryFn: listAllResumeVersions,
+    enabled: open,
+  });
+  const { data: defaultResumeId } = useQuery({
+    queryKey: ['default-resume-version', user?.id],
+    queryFn: () => (user ? getDefaultResumeVersionId(user.id) : Promise.resolve(null)),
+    enabled: Boolean(user) && open,
+  });
   const createMutation = useCreateApplication();
   const [acknowledgeDuplicate, setAcknowledgeDuplicate] = useState(false);
 
@@ -56,6 +69,7 @@ export function QuickAddModal({
     handleSubmit,
     watch,
     reset,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm<QuickAddFormValues>({
     resolver: zodResolver(quickAddSchema),
@@ -67,9 +81,16 @@ export function QuickAddModal({
       jobId: '',
       appliedDate: today,
       status: 'Applied',
+      resumeVersionId: '',
       fullDescription: '',
     },
   });
+
+  useEffect(() => {
+    if (defaultResumeId) {
+      setValue('resumeVersionId', defaultResumeId);
+    }
+  }, [defaultResumeId, setValue]);
 
   const watchedCompany = watch('companyName');
   const watchedRole = watch('jobTitle');
@@ -105,6 +126,7 @@ export function QuickAddModal({
       jobId: values.jobId,
       appliedDate: values.appliedDate,
       status: values.status,
+      resumeVersionId: values.resumeVersionId || null,
       fullDescription: values.fullDescription,
     });
 
@@ -222,6 +244,24 @@ export function QuickAddModal({
               </label>
               <Input id="qa-jobid" placeholder="e.g. REQ-2026-042" {...register('jobId')} />
             </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="qa-resume" className="text-xs font-medium text-secondary-foreground">
+              Submitted Resume (Optional)
+            </label>
+            <select
+              id="qa-resume"
+              {...register('resumeVersionId')}
+              className="flex h-9 w-full rounded-md border border-border bg-background px-3 py-1 text-sm text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <option value="">None selected</option>
+              {resumeVersions.map((v) => (
+                <option key={v.id} value={v.id}>
+                  {v.resume?.title ?? 'Resume'} — {v.version_label} ({v.file_name})
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="space-y-1.5">

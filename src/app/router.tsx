@@ -7,11 +7,11 @@ import { UnauthorisedPage } from '@/features/auth/UnauthorisedPage';
 import { OnCampusPage } from '@/features/on-campus/OnCampusPage';
 import { OffCampusPage } from '@/features/off-campus/OffCampusPage';
 import { ApplicationWorkspacePage } from '@/features/applications/ApplicationWorkspacePage';
+import { ResumeVaultPage } from '@/features/resumes/ResumeVaultPage';
 import {
   AnalyticsPage,
   CalendarPage,
   DashboardPage,
-  ResumeVaultPage,
   SettingsPage,
   TasksPage,
 } from '@/features/scaffold/ScaffoldPages';
