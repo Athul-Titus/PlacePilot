@@ -21,12 +21,12 @@
 - [x] **Gate:** `tsc --noEmit`, `npm run lint`, `npm run build` pass
 
 ## Phase 3 — Supabase & Authentication
-- [ ] Create Supabase client (`src/lib/supabase.ts`) and `.env.example`
-- [ ] Write ordered SQL migrations (`supabase/migrations/0001_initial_schema.sql`, `0002_rls_and_functions.sql`, `0003_storage_buckets.sql`)
-- [ ] Write `supabase/seed.sql` template for `authorised_users`
-- [ ] Implement Google OAuth login, callback, sign-out, session persistence
-- [ ] Implement `AuthGuard` + `UnauthorisedPage`
-- [ ] **Gate:** Auth unit/component tests + `tsc` + `build` pass
+- [x] Create Supabase client (`src/lib/supabase.ts`) and `.env.example`
+- [x] Write ordered SQL migrations (`supabase/migrations/0001_initial_schema.sql`, `0002_rls_and_functions.sql`, `0003_storage_buckets.sql`)
+- [x] Write `supabase/seed.sql` template for `authorised_users`
+- [x] Implement Google OAuth login, callback, sign-out, session persistence
+- [x] Implement `AuthGuard` + `UnauthorisedPage`
+- [x] **Gate:** Auth unit/component tests + `tsc` + `build` pass
 
 ## Phase 4 — Core Applications (Off-Campus & On-Campus)
 - [ ] Companies service & reusable company selector/creator
