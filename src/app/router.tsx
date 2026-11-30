@@ -4,17 +4,15 @@ import { AuthGuard } from '@/features/auth/AuthGuard';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { AuthCallbackPage } from '@/features/auth/AuthCallbackPage';
 import { UnauthorisedPage } from '@/features/auth/UnauthorisedPage';
+import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { OnCampusPage } from '@/features/on-campus/OnCampusPage';
 import { OffCampusPage } from '@/features/off-campus/OffCampusPage';
 import { ApplicationWorkspacePage } from '@/features/applications/ApplicationWorkspacePage';
 import { ResumeVaultPage } from '@/features/resumes/ResumeVaultPage';
-import { DashboardPage } from '@/features/dashboard/DashboardPage';
 import { CalendarPage } from '@/features/calendar/CalendarPage';
 import { TasksPage } from '@/features/tasks/TasksPage';
-import {
-  AnalyticsPage,
-  SettingsPage,
-} from '@/features/scaffold/ScaffoldPages';
+import { AnalyticsPage } from '@/features/analytics/AnalyticsPage';
+import { SettingsPage } from '@/features/settings/SettingsPage';
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
