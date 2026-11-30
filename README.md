@@ -14,6 +14,10 @@ A private, high-craft personal placement & job application operating system buil
 
 **Live App:** [placepilot-ashen.vercel.app](https://placepilot-ashen.vercel.app/)
 
+<br />
+
+![PlacePilot Dashboard Preview](docs/assets/placepilot-banner.jpg)
+
 </div>
 
 ---
