@@ -39,10 +39,10 @@
 - [x] **Gate:** Unit & component tests for duplicate detection, status transitions, table/Kanban
 
 ## Phase 5 — Job Descriptions & Company Research
-- [ ] Reusable TipTap RichTextEditor with DOMPurify, debounced autosave, fullscreen mode
-- [ ] Dedicated Job Description tab + structured fields + private JD attachments
-- [ ] Company Research tab + research links
-- [ ] **Gate:** Autosave race-condition & sanitization tests pass
+- [x] Reusable TipTap RichTextEditor with DOMPurify, debounced autosave, fullscreen mode
+- [x] Dedicated Job Description tab + structured fields + private JD attachments
+- [x] Company Research tab + research links
+- [x] **Gate:** Autosave race-condition & sanitization tests pass
 
 ## Phase 6 — Resume Vault
 - [ ] Resume collections & immutable `resume_versions` upload (PDF/DOCX to private `resumes` bucket)

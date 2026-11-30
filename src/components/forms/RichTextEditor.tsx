@@ -80,7 +80,7 @@ export function RichTextEditor({
     if (!editor) return;
     const clean = sanitiseHtml(value);
     if (editor.getHTML() !== clean && !editor.isFocused) {
-      editor.commands.setContent(clean, false);
+      editor.commands.setContent(clean, { emitUpdate: false });
     }
   }, [editor, value]);
 
