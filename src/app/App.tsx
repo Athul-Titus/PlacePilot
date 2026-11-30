@@ -3,6 +3,7 @@ import { RouterProvider } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { queryClient } from '@/lib/queryClient';
 import { ThemeProvider, useTheme } from '@/app/ThemeProvider';
+import { AuthProvider } from '@/features/auth/AuthProvider';
 import { router } from '@/app/router';
 
 function AppToaster() {
@@ -14,8 +15,10 @@ export function App() {
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-        <AppToaster />
+        <AuthProvider>
+          <RouterProvider router={router} />
+          <AppToaster />
+        </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );

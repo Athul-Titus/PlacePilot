@@ -9,16 +9,16 @@
 - [x] Create `docs/DEVELOPMENT_PLAN.md`
 - [x] Create `docs/TESTING.md`
 - [x] Create `docs/DEPLOYMENT.md`
-- [ ] User sign-off on Phase 1 documentation
+- [x] User sign-off on Phase 1 documentation
 
 ## Phase 2 — Project Foundation
-- [ ] Initialise Vite + React + TypeScript (strict)
-- [ ] Configure Tailwind CSS, CSS design tokens (Dark/Light), Geist/Inter fonts
-- [ ] Configure shadcn/ui base components + Sonner
-- [ ] Configure React Router, TanStack Query, ThemeProvider
-- [ ] Build AppShell (collapsible sidebar, mobile drawer, topbar, breadcrumbs)
-- [ ] Configure ESLint, Prettier/formatting, Vitest
-- [ ] **Gate:** `tsc --noEmit`, `npm run lint`, `npm run build` pass
+- [x] Initialise Vite + React + TypeScript (strict)
+- [x] Configure Tailwind CSS, CSS design tokens (Dark/Light), Geist/Inter fonts
+- [x] Configure shadcn/ui base components + Sonner
+- [x] Configure React Router, TanStack Query, ThemeProvider
+- [x] Build AppShell (collapsible sidebar, mobile drawer, topbar, breadcrumbs)
+- [x] Configure ESLint, Prettier/formatting, Vitest
+- [x] **Gate:** `tsc --noEmit`, `npm run lint`, `npm run build` pass
 
 ## Phase 3 — Supabase & Authentication
 - [ ] Create Supabase client (`src/lib/supabase.ts`) and `.env.example`

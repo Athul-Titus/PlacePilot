@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it } from 'vitest';
 import { ThemeProvider } from '@/app/ThemeProvider';
+import { AuthProvider } from '@/features/auth/AuthProvider';
 import { AppShell } from './AppShell';
 
 describe('AppShell', () => {
@@ -10,13 +11,15 @@ describe('AppShell', () => {
     const user = userEvent.setup();
     render(
       <ThemeProvider>
-        <MemoryRouter initialEntries={['/']}>
-          <Routes>
-            <Route path="/" element={<AppShell />}>
-              <Route index element={<div>Dashboard Content</div>} />
-            </Route>
-          </Routes>
-        </MemoryRouter>
+        <AuthProvider>
+          <MemoryRouter initialEntries={['/']}>
+            <Routes>
+              <Route path="/" element={<AppShell />}>
+                <Route index element={<div>Dashboard Content</div>} />
+              </Route>
+            </Routes>
+          </MemoryRouter>
+        </AuthProvider>
       </ThemeProvider>,
     );
 
