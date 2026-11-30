@@ -4,12 +4,13 @@ import { AuthGuard } from '@/features/auth/AuthGuard';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { AuthCallbackPage } from '@/features/auth/AuthCallbackPage';
 import { UnauthorisedPage } from '@/features/auth/UnauthorisedPage';
+import { OnCampusPage } from '@/features/on-campus/OnCampusPage';
+import { OffCampusPage } from '@/features/off-campus/OffCampusPage';
+import { ApplicationWorkspacePage } from '@/features/applications/ApplicationWorkspacePage';
 import {
   AnalyticsPage,
   CalendarPage,
   DashboardPage,
-  OffCampusPage,
-  OnCampusPage,
   ResumeVaultPage,
   SettingsPage,
   TasksPage,
@@ -29,6 +30,7 @@ export const router = createBrowserRouter([
           { index: true, element: <DashboardPage /> },
           { path: 'on-campus', element: <OnCampusPage /> },
           { path: 'off-campus', element: <OffCampusPage /> },
+          { path: 'applications/:id', element: <ApplicationWorkspacePage /> },
           { path: 'resumes', element: <ResumeVaultPage /> },
           { path: 'calendar', element: <CalendarPage /> },
           { path: 'tasks', element: <TasksPage /> },

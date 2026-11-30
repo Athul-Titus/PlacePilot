@@ -29,14 +29,14 @@
 - [x] **Gate:** Auth unit/component tests + `tsc` + `build` pass
 
 ## Phase 4 — Core Applications (Off-Campus & On-Campus)
-- [ ] Companies service & reusable company selector/creator
-- [ ] Quick Add Application modal with duplicate detection
-- [ ] Off-Campus TanStack Table (search, sort, filter, pagination, configurable columns, bulk actions)
-- [ ] Off-Campus dnd-kit Kanban board with atomic status + timeline RPC
-- [ ] On-Campus card grid + compact table + On-Campus creation modal + filters
-- [ ] Application Workspace shell (`/applications/:id`) with 10-tab navigation & Overview tab
-- [ ] Timeline tab (`activity_logs`) + manual timeline entry
-- [ ] **Gate:** Unit & component tests for duplicate detection, status transitions, table/Kanban
+- [x] Companies service & reusable company selector/creator
+- [x] Quick Add Application modal with duplicate detection
+- [x] Off-Campus TanStack Table (search, sort, filter, pagination, configurable columns, bulk actions)
+- [x] Off-Campus dnd-kit Kanban board with atomic status + timeline RPC
+- [x] On-Campus card grid + compact table + On-Campus creation modal + filters
+- [x] Application Workspace shell (`/applications/:id`) with 10-tab navigation & Overview tab
+- [x] Timeline tab (`activity_logs`) + manual timeline entry
+- [x] **Gate:** Unit & component tests for duplicate detection, status transitions, table/Kanban
 
 ## Phase 5 — Job Descriptions & Company Research
 - [ ] Reusable TipTap RichTextEditor with DOMPurify, debounced autosave, fullscreen mode

@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
+import { QuickAddModal } from '@/features/applications/QuickAddModal';
 
 const SIDEBAR_STORAGE_KEY = 'placepilot-sidebar-collapsed';
 
@@ -12,6 +13,7 @@ export function AppShell() {
     return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
   });
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
 
   const toggleCollapse = () => {
     setCollapsed((prev) => {
@@ -33,7 +35,7 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <Topbar
           onOpenMobileMenu={() => setMobileOpen(true)}
-          onOpenQuickAdd={() => toast.info('Quick Add modal will be wired in Phase 4.')}
+          onOpenQuickAdd={() => setQuickAddOpen(true)}
           onOpenSearch={() => toast.info('Global Search (Ctrl+K) will be wired in Phase 8.')}
         />
 
@@ -43,6 +45,8 @@ export function AppShell() {
           </div>
         </main>
       </div>
+
+      <QuickAddModal open={quickAddOpen} onOpenChange={setQuickAddOpen} />
     </div>
   );
 }
