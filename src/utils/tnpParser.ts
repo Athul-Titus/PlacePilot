@@ -84,10 +84,29 @@ function extractLabeledValue(lines: string[], labels: string[]): string | undefi
     if (!match) continue;
     const inlineVal = match[1]?.trim();
     if (inlineVal) return inlineVal;
-    // If value is on the next non-empty line
     for (let j = i + 1; j < lines.length; j++) {
       if (lines[j]) return lines[j];
     }
+  }
+  return undefined;
+}
+
+function extractSectionBullets(rawLines: string[], headingPattern: RegExp): string | undefined {
+  for (let i = 0; i < rawLines.length; i++) {
+    const cleaned = cleanLine(rawLines[i]);
+    if (!headingPattern.test(cleaned)) continue;
+    const collected: string[] = [];
+    for (let j = i + 1; j < rawLines.length; j++) {
+      const nextRaw = rawLines[j].trim();
+      if (!nextRaw) {
+        if (collected.length > 0) break;
+        continue;
+      }
+      if (/^#{1,4}\s/.test(nextRaw) || /^\*\*[^*]+:\*\*/.test(nextRaw)) break;
+      collected.push(cleanLine(nextRaw));
+      if (collected.length >= 3) break;
+    }
+    if (collected.length > 0) return collected.join('; ');
   }
   return undefined;
 }
@@ -96,7 +115,9 @@ function parseDateToLocalInput(raw: string | undefined, includeTime = true): str
   if (!raw) return undefined;
 
   // 1. DD/MM/YYYY or DD-MM-YYYY
-  const dmy = raw.match(/(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})(?:[,\s]+(\d{1,2}):(\d{2})\s*(am|pm)?)?/i);
+  const dmy = raw.match(
+    /(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})(?:[,\s]+(\d{1,2}):(\d{2})\s*(am|pm)?)?/i,
+  );
   if (dmy) {
     const day = dmy[1].padStart(2, '0');
     const month = dmy[2].padStart(2, '0');
@@ -110,7 +131,7 @@ function parseDateToLocalInput(raw: string | undefined, includeTime = true): str
     return `${year}-${month}-${day}T${String(hour).padStart(2, '0')}:${min}`;
   }
 
-  // 2. "5 Dec 2026" / "5th December 2026"
+  // 2. "30 December 2026, 9:00 AM" / "12th December 2026 4:00 PM"
   const textDate = raw.match(
     /(\d{1,2})(?:st|nd|rd|th)?\s+(jan|january|feb|february|mar|march|apr|april|may|jun|june|jul|july|aug|august|sep|sept|september|oct|october|nov|november|dec|december)[,\s]+(\d{4})(?:[,\s]+(\d{1,2}):(\d{2})\s*(am|pm)?)?/i,
   );
@@ -132,7 +153,9 @@ function parseDateToLocalInput(raw: string | undefined, includeTime = true): str
 
 function cleanCompanySuffix(raw: string): string {
   return raw
-    .split(/\s*[–—|]\s*(?:recruitment|campus|hiring|placement|drive|off[\s-]*campus|on[\s-]*campus)/i)[0]
+    .split(
+      /\s*[–—|]\s*(?:recruitment|campus|hiring|placement|drive|off[\s-]*campus|on[\s-]*campus)/i,
+    )[0]
     .replace(/\s+(?:recruitment|campus|hiring|placement)\s+drive.*$/i, '')
     .trim();
 }
@@ -149,7 +172,13 @@ function extractCompanyName(lines: string[], fullText: string): string | undefin
   ]);
   if (labeled) return cleanCompanySuffix(labeled);
 
-  // Check "Greetings from X", "X is hiring", "Drive by X"
+  const recruitmentHeadline = lines.find((l) =>
+    /[–—-]\s*(?:recruitment|campus\s+drive|hiring)/i.test(l),
+  );
+  if (recruitmentHeadline) {
+    return cleanCompanySuffix(recruitmentHeadline);
+  }
+
   const hiringMatch = fullText.match(
     /(?:greetings from|welcome to|drive by|opportunity at|join)\s+([A-Z][A-Za-z0-9&.,\s]{2,55}?)(?:\s+(?:is hiring|recruitment|campus|for|!|\n|,)|$)/i,
   );
@@ -164,7 +193,6 @@ function extractCompanyName(lines: string[], fullText: string): string | undefin
     return cleanCompanySuffix(isHiringMatch[1]);
   }
 
-  // Look for a line with a company legal/tech suffix
   const suffixLine = lines.find((l) =>
     /\b(?:pvt\.?\s*ltd\.?|private\s+limited|limited|infotech|technologies|solutions|systems|labs|inc\.?|llp)\b/i.test(
       l,
@@ -175,9 +203,11 @@ function extractCompanyName(lines: string[], fullText: string): string | undefin
     if (cleaned.length >= 2 && cleaned.length <= 80) return cleaned;
   }
 
-  // Fallback: first short non-greeting headline
   const headline = lines.find(
-    (l) => l.length >= 2 && l.length <= 70 && !/^(dear|hello|hi|greetings|attention|notice)/i.test(l),
+    (l) =>
+      l.length >= 2 &&
+      l.length <= 70 &&
+      !/^(dear|hello|hi|greetings|attention|notice)/i.test(l),
   );
   return headline ? cleanCompanySuffix(headline) : undefined;
 }
@@ -190,6 +220,7 @@ function extractLocation(lines: string[], fullText: string): string | undefined 
     'place of posting',
     'base location',
     'location',
+    'work mode',
     'city',
     'venue',
   ]);
@@ -208,10 +239,8 @@ export function parseTnpNotice(rawText: string): ParsedTnpNotice {
   const trimmed = rawText.trim();
   if (!trimmed) return {};
 
-  const lines = trimmed
-    .split('\n')
-    .map(cleanLine)
-    .filter((l) => l.length > 0);
+  const rawLines = trimmed.split('\n');
+  const lines = rawLines.map(cleanLine).filter((l) => l.length > 0);
   const cleanedText = lines.join('\n');
 
   const result: ParsedTnpNotice = {};
@@ -227,11 +256,18 @@ export function parseTnpNotice(rawText: string): ParsedTnpNotice {
     'post',
   ]);
 
-  const ctc = extractLabeledValue(lines, ['ctc', 'package', 'salary', 'annual package', 'compensation']);
+  const ctc = extractLabeledValue(lines, [
+    'salary package',
+    'ctc',
+    'package',
+    'salary',
+    'annual package',
+    'compensation',
+  ]);
   if (ctc) {
     result.salaryText = ctc;
   } else {
-    const lpa = cleanedText.match(/(\d+(?:\.\d+)?(?:\s*(?:-|to)\s*\d+(?:\.\d+)?)?\s*LPA)/i);
+    const lpa = cleanedText.match(/₹?\s*(\d+(?:\.\d+)?(?:\s*(?:[-–—]|to)\s*\d+(?:\.\d+)?)?\s*LPA)/i);
     if (lpa) result.salaryText = lpa[1].trim();
   }
 
@@ -239,14 +275,16 @@ export function parseTnpNotice(rawText: string): ParsedTnpNotice {
   if (stipend) {
     result.stipendText = stipend;
   } else {
-    const stipMatch = cleanedText.match(/(?:rs\.?|inr|₹)\s*[\d,]+\s*(?:\/|\s*per\s*)(?:month|mo|m)/i);
+    const stipMatch = cleanedText.match(
+      /(?:rs\.?|inr|₹)\s*[\d,]+\s*(?:\/|\s*per\s*)(?:month|mo|m)/i,
+    );
     if (stipMatch) result.stipendText = stipMatch[0].trim();
   }
 
   const empType = extractLabeledValue(lines, ['employment type', 'job type', 'type']);
   if (empType) {
     result.employmentType = empType;
-  } else if (/intern\s*(?:\+|&|and|to)\s*fte|internship\s+leading\s+to/i.test(cleanedText)) {
+  } else if (/intern\s*(?:\+|&|and|to)\s*fte|internship\s+leading\s+to|transition\s+to\s+full[\s-]*time/i.test(cleanedText)) {
     result.employmentType = 'Intern + FTE';
   } else if (/\binternship\b/i.test(cleanedText)) {
     result.employmentType = 'Internship';
@@ -256,14 +294,16 @@ export function parseTnpNotice(rawText: string): ParsedTnpNotice {
 
   result.location = extractLocation(lines, cleanedText);
 
-  result.eligibility = extractLabeledValue(lines, [
-    'eligibility criteria',
-    'eligibility',
-    'eligible branches',
-    'eligible courses',
-    'cgpa criteria',
-    'cgpa',
-  ]);
+  result.eligibility =
+    extractLabeledValue(lines, [
+      'eligibility criteria',
+      'eligible candidates',
+      'eligibility',
+      'eligible branches',
+      'eligible courses',
+      'cgpa criteria',
+      'cgpa',
+    ]) ?? extractSectionBullets(rawLines, /^eligibility\s*(?:criteria)?$/i);
 
   const regRaw = extractLabeledValue(lines, [
     'registration deadline',

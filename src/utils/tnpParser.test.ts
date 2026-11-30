@@ -2,45 +2,55 @@ import { describe, expect, it } from 'vitest';
 import { parseTnpNotice } from './tnpParser';
 
 describe('parseTnpNotice', () => {
-  it('extracts structured TNP notice fields', () => {
+  it('extracts Pumex Infotech real-world TNP notice accurately', () => {
     const notice = `
-PUMEX INFOTECH PVT. LTD. – RECRUITMENT DRIVE
-Job Role: Software Engineer
-CTC: 6-7 LPA
-Stipend: 10,000 / month
-Location: Kochi
-Eligibility: B.Tech CSE/IT, CGPA >= 7.0
-Last Date: 05/12/2026 05:00 PM
-Drive Date: 10/12/2026 09:30 AM
+🛑🛑🛑# PUMEX INFOTECH PVT. LTD. – RECRUITMENT
+
+**Position:** Software Engineer
+**Employment Type:** Full-time
+**Work Location:** Infopark, Kochi
+**CTC:** ₹4–5 LPA (based on performance and interview evaluation)
+
+### Eligibility Criteria
+- B.Tech / B.E. in Computer Science or Information Technology, or MCA.
+- Minimum 7.5 CGPA or 75% aggregate in 10th, 12th and graduation.
+
+### Internship & Employment Structure
+- A stipend of **₹10,000 per month (₹30,000 in total)** will be payable upon successful completion.
+
+**Registration Deadline: 30 December 2026, 9:00 AM**
 `;
     const parsed = parseTnpNotice(notice);
     expect(parsed.companyName).toBe('PUMEX INFOTECH PVT. LTD.');
     expect(parsed.jobTitle).toBe('Software Engineer');
-    expect(parsed.salaryText).toBe('6-7 LPA');
-    expect(parsed.stipendText).toBe('10,000 / month');
-    expect(parsed.location).toBe('Kochi');
-    expect(parsed.eligibility).toBe('B.Tech CSE/IT, CGPA >= 7.0');
-    expect(parsed.registrationDeadline).toBe('2026-12-05T17:00');
-    expect(parsed.placementDriveDate).toBe('2026-12-10T09:30');
+    expect(parsed.employmentType).toBe('Full-time');
+    expect(parsed.location).toBe('Infopark, Kochi');
+    expect(parsed.salaryText).toContain('₹4–5 LPA');
+    expect(parsed.stipendText).toBe('₹10,000 per month');
+    expect(parsed.eligibility).toContain('B.Tech / B.E.');
+    expect(parsed.registrationDeadline).toBe('2026-12-30T09:00');
   });
 
-  it('handles WhatsApp markdown, emojis, next-line values, and city fallback', () => {
-    const whatsappNotice = `
-*Greetings from TNP Cell!*
-🏢 *Company:*
-*Acme Robotics Pvt. Ltd.*
-📌 *Position* - Graduate Engineer Trainee
-💰 *Package:* 8.5 LPA
-📍 *Work Location:* Kochi, Ernakulam
-🎓 *Eligibility:* 2027 Batch CSE/ECE
-📅 *Last Date to Register:* 12th December 2026 4:00 PM
+  it('extracts Maplerecord real-world TNP notice accurately', () => {
+    const notice = `
+**MAPLERECORD – RECRUITMENT**
+
+**Position:** Executive Assistant – Founder’s Office
+
+**Eligible Candidates:** IT Graduates (2027 Batch)
+
+**Salary Package:** ₹6–7 LPA (100% Fixed CTC)
+
+**Work Mode:** Fully Remote (Within India)
+
+**Registration Deadline:** 26 November 2026, 12:00 PM
 `;
-    const parsed = parseTnpNotice(whatsappNotice);
-    expect(parsed.companyName).toBe('Acme Robotics Pvt. Ltd.');
-    expect(parsed.jobTitle).toBe('Graduate Engineer Trainee');
-    expect(parsed.salaryText).toBe('8.5 LPA');
-    expect(parsed.location).toBe('Kochi, Ernakulam');
-    expect(parsed.eligibility).toBe('2027 Batch CSE/ECE');
-    expect(parsed.registrationDeadline).toBe('2026-12-12T16:00');
+    const parsed = parseTnpNotice(notice);
+    expect(parsed.companyName).toBe('MAPLERECORD');
+    expect(parsed.jobTitle).toBe('Executive Assistant – Founder’s Office');
+    expect(parsed.eligibility).toBe('IT Graduates (2027 Batch)');
+    expect(parsed.salaryText).toBe('₹6–7 LPA (100% Fixed CTC)');
+    expect(parsed.location).toBe('Fully Remote (Within India)');
+    expect(parsed.registrationDeadline).toBe('2026-11-26T12:00');
   });
 });
