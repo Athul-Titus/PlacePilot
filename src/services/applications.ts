@@ -34,6 +34,7 @@ export interface CreateApplicationInput {
   registrationUrl?: string;
   coordinatorInfo?: string;
   fullDescription?: string;
+  tnpNotice?: string;
   resumeVersionId?: string | null;
 }
 
@@ -148,6 +149,26 @@ export async function createApplication(
       submitted_at: new Date().toISOString(),
     });
     if (resError) throw resError;
+  }
+
+  // Save TNP notice message if provided
+  if (input.tnpNotice?.trim()) {
+    const escaped = input.tnpNotice
+      .trim()
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/\n/g, '<br />');
+    await supabase.from('communications').insert({
+      user_id: input.userId,
+      application_id: createdApp.id,
+      title: `TNP Notice — ${company.name}`,
+      communication_type: 'TNP Announcement',
+      sender: 'College TNP Cell',
+      source: 'TNP Notice',
+      content: `<p>${escaped}</p>`,
+      is_pinned: true,
+    });
   }
 
   // Record initial timeline event

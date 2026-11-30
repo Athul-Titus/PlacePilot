@@ -1,9 +1,12 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import { Sparkles } from 'lucide-react';
+import { toast } from 'sonner';
 import { APPLICATION_STATUSES, PRIORITIES } from '@/types/domain';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { useCreateApplication } from '@/hooks/useApplications';
+import { parseTnpNotice } from '@/utils/tnpParser';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -23,15 +26,13 @@ const onCampusSchema = z.object({
   stipendText: z.string().trim().optional(),
   employmentType: z.string().trim().optional(),
   location: z.string().trim().optional(),
-  registrationDate: z.string().optional(),
   registrationDeadline: z.string().optional(),
   placementDriveDate: z.string().optional(),
   appliedDate: z.string().optional(),
   eligibility: z.string().trim().optional(),
-  registrationUrl: z.string().trim().optional(),
-  coordinatorInfo: z.string().trim().optional(),
   status: z.enum(APPLICATION_STATUSES),
   priority: z.enum(PRIORITIES),
+  tnpNotice: z.string().optional(),
   fullDescription: z.string().optional(),
 });
 
@@ -50,6 +51,8 @@ export function OnCampusCreateModal({ open, onOpenChange }: OnCampusCreateModalP
   const {
     register,
     handleSubmit,
+    getValues,
+    setValue,
     reset,
     formState: { errors, isSubmitting },
   } = useForm<OnCampusFormValues>({
@@ -61,9 +64,43 @@ export function OnCampusCreateModal({ open, onOpenChange }: OnCampusCreateModalP
       appliedDate: today,
       status: 'Applied',
       priority: 'high',
+      tnpNotice: '',
       fullDescription: '',
     },
   });
+
+  const handleExtractFromTnp = () => {
+    const raw = getValues('tnpNotice') ?? '';
+    if (!raw.trim()) {
+      toast.info('Paste a TNP notice message first.');
+      return;
+    }
+
+    const parsed = parseTnpNotice(raw);
+    let filled = 0;
+
+    const applyIfFound = (field: keyof OnCampusFormValues, val: string | undefined) => {
+      if (!val) return;
+      setValue(field, val, { shouldDirty: true });
+      filled++;
+    };
+
+    applyIfFound('companyName', parsed.companyName);
+    applyIfFound('jobTitle', parsed.jobTitle);
+    applyIfFound('salaryText', parsed.salaryText);
+    applyIfFound('stipendText', parsed.stipendText);
+    applyIfFound('employmentType', parsed.employmentType);
+    applyIfFound('location', parsed.location);
+    applyIfFound('eligibility', parsed.eligibility);
+    applyIfFound('registrationDeadline', parsed.registrationDeadline);
+    applyIfFound('placementDriveDate', parsed.placementDriveDate);
+
+    if (filled > 0) {
+      toast.success(`Extracted and autofilled ${filled} field${filled === 1 ? '' : 's'} from TNP notice`);
+    } else {
+      toast.info('No structured fields matched. You can still edit fields manually.');
+    }
+  };
 
   const onSubmit = async (values: OnCampusFormValues) => {
     if (!user) return;
@@ -77,7 +114,6 @@ export function OnCampusCreateModal({ open, onOpenChange }: OnCampusCreateModalP
       stipendText: values.stipendText,
       employmentType: values.employmentType,
       location: values.location,
-      registrationDate: values.registrationDate,
       registrationDeadline: values.registrationDeadline
         ? new Date(values.registrationDeadline).toISOString()
         : undefined,
@@ -86,10 +122,9 @@ export function OnCampusCreateModal({ open, onOpenChange }: OnCampusCreateModalP
         : undefined,
       appliedDate: values.appliedDate,
       eligibility: values.eligibility,
-      registrationUrl: values.registrationUrl,
-      coordinatorInfo: values.coordinatorInfo,
       status: values.status,
       priority: values.priority,
+      tnpNotice: values.tnpNotice,
       fullDescription: values.fullDescription,
     });
     reset();
@@ -102,12 +137,37 @@ export function OnCampusCreateModal({ open, onOpenChange }: OnCampusCreateModalP
         <DialogHeader>
           <DialogTitle>Add On-Campus Placement Drive</DialogTitle>
           <DialogDescription>
-            Record a college TNP drive. Only Company and Job Role are required; other fields can be
-            filled as announced.
+            Paste the TNP notice to autofill details, or enter fields manually.
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          {/* TNP Notice Message + Autofill */}
+          <div className="space-y-1.5 rounded-md border border-border bg-elevated/40 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="oc-tnp-notice" className="text-xs font-medium text-foreground">
+                TNP Notice Message
+              </label>
+              <Button
+                type="button"
+                size="sm"
+                variant="secondary"
+                className="h-7 gap-1.5 text-xs"
+                onClick={handleExtractFromTnp}
+              >
+                <Sparkles className="h-3.5 w-3.5 text-accent-accessible" />
+                Extract &amp; Autofill Details
+              </Button>
+            </div>
+            <textarea
+              id="oc-tnp-notice"
+              rows={4}
+              placeholder="Paste the full TNP announcement / WhatsApp / email notice here, then click Extract & Autofill Details..."
+              {...register('tnpNotice')}
+              className="flex w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            />
+          </div>
+
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-secondary-foreground">
@@ -209,34 +269,20 @@ export function OnCampusCreateModal({ open, onOpenChange }: OnCampusCreateModalP
             </div>
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-secondary-foreground">
-                Registration URL
-              </label>
-              <Input type="url" placeholder="https://tnp.college.edu/..." {...register('registrationUrl')} />
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-secondary-foreground">
                 Job ID (Optional)
               </label>
               <Input placeholder="Optional TNP Drive ID" {...register('jobId')} />
             </div>
-            <div className="space-y-1.5">
-              <label className="text-xs font-medium text-secondary-foreground">
-                Placement Coordinator
-              </label>
-              <Input placeholder="Name / Contact (Optional)" {...register('coordinatorInfo')} />
-            </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-medium text-secondary-foreground">
-              Job Description / TNP Notice
+            <label htmlFor="oc-jd" className="text-xs font-medium text-secondary-foreground">
+              Job Description
             </label>
             <textarea
+              id="oc-jd"
               rows={4}
-              placeholder="Paste the complete job description..."
+              placeholder="Paste the complete job description here..."
               {...register('fullDescription')}
               className="flex w-full rounded-md border border-border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
