@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { createBrowserRouter } from 'react-router-dom';
 import { AppShell } from '@/components/layout/AppShell';
 import { PageSkeleton } from '@/components/common/Skeletons';
@@ -7,33 +7,52 @@ import { LoginPage } from '@/features/auth/LoginPage';
 import { AuthCallbackPage } from '@/features/auth/AuthCallbackPage';
 import { UnauthorisedPage } from '@/features/auth/UnauthorisedPage';
 
-const DashboardPage = lazy(() =>
+function lazyWithRetry<T extends ComponentType<unknown>>(
+  importer: () => Promise<{ default: T }>,
+) {
+  return lazy(async () => {
+    try {
+      const mod = await importer();
+      window.sessionStorage.removeItem('placepilot-chunk-retry');
+      return mod;
+    } catch (err) {
+      const hasRetried = window.sessionStorage.getItem('placepilot-chunk-retry') === '1';
+      if (!hasRetried) {
+        window.sessionStorage.setItem('placepilot-chunk-retry', '1');
+        window.location.reload();
+      }
+      throw err;
+    }
+  });
+}
+
+const DashboardPage = lazyWithRetry(() =>
   import('@/features/dashboard/DashboardPage').then((m) => ({ default: m.DashboardPage })),
 );
-const OnCampusPage = lazy(() =>
+const OnCampusPage = lazyWithRetry(() =>
   import('@/features/on-campus/OnCampusPage').then((m) => ({ default: m.OnCampusPage })),
 );
-const OffCampusPage = lazy(() =>
+const OffCampusPage = lazyWithRetry(() =>
   import('@/features/off-campus/OffCampusPage').then((m) => ({ default: m.OffCampusPage })),
 );
-const ApplicationWorkspacePage = lazy(() =>
+const ApplicationWorkspacePage = lazyWithRetry(() =>
   import('@/features/applications/ApplicationWorkspacePage').then((m) => ({
     default: m.ApplicationWorkspacePage,
   })),
 );
-const ResumeVaultPage = lazy(() =>
+const ResumeVaultPage = lazyWithRetry(() =>
   import('@/features/resumes/ResumeVaultPage').then((m) => ({ default: m.ResumeVaultPage })),
 );
-const CalendarPage = lazy(() =>
+const CalendarPage = lazyWithRetry(() =>
   import('@/features/calendar/CalendarPage').then((m) => ({ default: m.CalendarPage })),
 );
-const TasksPage = lazy(() =>
+const TasksPage = lazyWithRetry(() =>
   import('@/features/tasks/TasksPage').then((m) => ({ default: m.TasksPage })),
 );
-const AnalyticsPage = lazy(() =>
+const AnalyticsPage = lazyWithRetry(() =>
   import('@/features/analytics/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })),
 );
-const SettingsPage = lazy(() =>
+const SettingsPage = lazyWithRetry(() =>
   import('@/features/settings/SettingsPage').then((m) => ({ default: m.SettingsPage })),
 );
 
