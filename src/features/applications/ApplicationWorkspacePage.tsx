@@ -15,6 +15,8 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { PageSkeleton } from '@/components/common/Skeletons';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { OverviewTab } from './OverviewTab';
+import { JobDescriptionTab } from '@/features/job-descriptions/JobDescriptionTab';
+import { CompanyResearchTab } from '@/features/company-research/CompanyResearchTab';
 import { TimelineTab } from '@/features/timeline/TimelineTab';
 import { cn } from '@/lib/utils';
 
@@ -204,12 +206,14 @@ export function ApplicationWorkspacePage() {
 
       {/* Tab Panels */}
       {activeTab === 'overview' && <OverviewTab application={app} />}
+      {activeTab === 'jd' && <JobDescriptionTab applicationId={app.id} />}
+      {activeTab === 'research' && <CompanyResearchTab applicationId={app.id} />}
       {activeTab === 'timeline' && <TimelineTab applicationId={app.id} />}
-      {activeTab !== 'overview' && activeTab !== 'timeline' && (
+      {!['overview', 'jd', 'research', 'timeline'].includes(activeTab) && (
         <EmptyState
           icon={Layers}
           title={`${tabs.find((t) => t.id === activeTab)?.label} tab`}
-          description="This workspace tab will be wired in Phases 5–7 with full rich text editing, uploads, and persistence."
+          description="This workspace tab will be wired in Phases 6–7 with full rich text editing, uploads, and persistence."
         />
       )}
 
