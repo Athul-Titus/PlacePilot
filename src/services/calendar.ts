@@ -6,6 +6,7 @@ export type CalendarEventCategory =
   | 'deadline'
   | 'followup'
   | 'task'
+  | 'applied'
   | 'manual';
 
 export interface UnifiedCalendarEvent {
@@ -43,7 +44,7 @@ export async function listUnifiedCalendarEvents(): Promise<UnifiedCalendarEvent[
     supabase
       .from('applications')
       .select(
-        'id, job_title, campus_type, application_deadline, registration_deadline, placement_drive_date, follow_up_date, deleted_at, archived_at, company:companies(name)',
+        'id, job_title, campus_type, applied_date, application_deadline, registration_deadline, placement_drive_date, follow_up_date, deleted_at, archived_at, company:companies(name)',
       )
       .is('deleted_at', null)
       .is('archived_at', null),
@@ -70,6 +71,7 @@ export async function listUnifiedCalendarEvents(): Promise<UnifiedCalendarEvent[
     id: string;
     job_title: string;
     campus_type: CampusType;
+    applied_date: string | null;
     application_deadline: string | null;
     registration_deadline: string | null;
     placement_drive_date: string | null;
@@ -77,6 +79,21 @@ export async function listUnifiedCalendarEvents(): Promise<UnifiedCalendarEvent[
     company?: { name: string } | null;
   }[]) {
     const comp = app.company?.name ?? 'Company';
+    if (app.applied_date) {
+      events.push({
+        id: `applied-${app.id}`,
+        sourceId: app.id,
+        title: `Applied: ${comp} (${app.job_title})`,
+        start: app.applied_date,
+        allDay: true,
+        category: 'applied',
+        campusType: app.campus_type,
+        applicationId: app.id,
+        companyName: comp,
+        color: '#2563eb',
+        isManual: false,
+      });
+    }
     if (app.application_deadline) {
       events.push({
         id: `app-dl-${app.id}`,

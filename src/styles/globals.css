@@ -59,3 +59,37 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* FullCalendar v7 Midnight Black / Frost White theme integration */
+.placepilot-calendar .fc {
+  --fc-border-color: var(--border);
+  --fc-page-bg-color: var(--bg-card);
+  --fc-neutral-bg-color: var(--bg-elevated);
+  --fc-list-event-hover-bg-color: var(--bg-hover);
+  --fc-today-bg-color: rgba(197, 248, 42, 0.08);
+  --fc-button-bg-color: var(--bg-elevated);
+  --fc-button-border-color: var(--border);
+  --fc-button-text-color: var(--text-primary);
+  --fc-button-hover-bg-color: var(--bg-hover);
+  --fc-button-hover-border-color: var(--border);
+  --fc-button-active-bg-color: var(--accent);
+  --fc-button-active-border-color: var(--accent);
+  --fc-button-active-text-color: var(--accent-fg);
+  font-size: 0.875rem;
+}
+
+.placepilot-calendar .fc .fc-toolbar-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.placepilot-calendar .fc .fc-col-header-cell-cushion,
+.placepilot-calendar .fc .fc-daygrid-day-number {
+  color: var(--text-secondary);
+}
+
+.placepilot-calendar .fc .fc-day-today .fc-daygrid-day-number {
+  color: var(--accent-accessible);
+  font-weight: 700;
+}

@@ -284,6 +284,29 @@ export async function restoreDeletedApplication(id: string): Promise<void> {
   if (error) throw error;
 }
 
+export async function permanentlyDeleteApplication(id: string): Promise<void> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+
+  // Clean up application-owned attachments in Storage (never touch shared resume_versions)
+  const { data: atts } = await supabase
+    .from('attachments')
+    .select('storage_path')
+    .eq('application_id', id);
+
+  const paths = ((atts ?? []) as { storage_path: string }[]).map((a) => a.storage_path);
+  if (paths.length > 0) {
+    await supabase.storage.from('attachments').remove(paths);
+    await supabase.storage.from('resources').remove(paths);
+  }
+
+  const { error } = await supabase.from('applications').delete().eq('id', id);
+  if (error) throw error;
+}
+
+export async function emptyTrash(deletedIds: string[]): Promise<void> {
+  await Promise.all(deletedIds.map((id) => permanentlyDeleteApplication(id)));
+}
+
 export async function bulkUpdateApplicationStatus(
   ids: string[],
   status: ApplicationStatus,

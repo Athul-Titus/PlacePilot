@@ -106,3 +106,92 @@ export async function previewBackupZip(file: File): Promise<{
   const fileCount = Object.keys(zip.files).filter((k) => k.startsWith('files/') && !zip.files[k].dir).length;
   return { manifest, fileCount };
 }
+
+export interface RestoreSummary {
+  restoredRows: number;
+  restoredFiles: number;
+  errors: string[];
+}
+
+export async function executeBackupRestore(
+  file: File,
+  currentUserId: string,
+): Promise<RestoreSummary> {
+  if (!supabase) throw new Error('Supabase is not configured.');
+
+  const zip = await JSZip.loadAsync(file);
+  for (const name of Object.keys(zip.files)) {
+    if (!zip.files[name].dir && !isSafeZipPath(name)) {
+      throw new Error(`Unsafe path detected in ZIP archive: ${name}`);
+    }
+  }
+
+  const manifestFile = zip.file('manifest.json');
+  if (!manifestFile) throw new Error('Backup ZIP is missing manifest.json');
+  validateBackupManifest(JSON.parse(await manifestFile.async('string')));
+
+  let restoredRows = 0;
+  let restoredFiles = 0;
+  const errors: string[] = [];
+
+  // 1. Restore private files first
+  for (const [entryPath, zipObj] of Object.entries(zip.files)) {
+    if (zipObj.dir || !entryPath.startsWith('files/')) continue;
+    const rel = entryPath.slice('files/'.length);
+    const slashIdx = rel.indexOf('/');
+    if (slashIdx <= 0) continue;
+    const bucket = rel.slice(0, slashIdx);
+    const storagePath = rel.slice(slashIdx + 1);
+    if (!['resumes', 'attachments', 'resources'].includes(bucket) || !isSafeZipPath(storagePath)) {
+      continue;
+    }
+
+    try {
+      const blob = await zipObj.async('blob');
+      const { error } = await supabase.storage
+        .from(bucket)
+        .upload(storagePath, blob, { upsert: false });
+      if (!error) {
+        restoredFiles++;
+      } else if (!error.message.toLowerCase().includes('already exists')) {
+        errors.push(`File ${storagePath}: ${error.message}`);
+      }
+    } catch (err) {
+      errors.push(`File ${storagePath}: ${err instanceof Error ? err.message : 'Upload failed'}`);
+    }
+  }
+
+  // 2. Restore tables in topological order (skipping duplicates safely)
+  for (const tbl of BACKUP_TABLES) {
+    const jsonEntry = zip.file(`data/${tbl}.json`);
+    if (!jsonEntry) continue;
+
+    try {
+      const rawRows = JSON.parse(await jsonEntry.async('string')) as Record<string, unknown>[];
+      if (!Array.isArray(rawRows) || rawRows.length === 0) continue;
+
+      const scopedRows = rawRows.map((row) => ({
+        ...row,
+        user_id: currentUserId,
+      }));
+
+      const conflictCol = tbl === 'user_settings' ? 'user_id' : 'id';
+      const batchSize = 100;
+      for (let i = 0; i < scopedRows.length; i += batchSize) {
+        const batch = scopedRows.slice(i, i + batchSize);
+        const { error } = await supabase
+          .from(tbl)
+          .upsert(batch, { onConflict: conflictCol, ignoreDuplicates: true });
+        if (error) {
+          errors.push(`Table ${tbl}: ${error.message}`);
+        } else {
+          restoredRows += batch.length;
+        }
+      }
+    } catch (err) {
+      errors.push(`Table ${tbl}: ${err instanceof Error ? err.message : 'Restore failed'}`);
+    }
+  }
+
+  return { restoredRows, restoredFiles, errors };
+}
