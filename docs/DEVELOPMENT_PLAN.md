@@ -60,12 +60,12 @@
 - [x] **Gate:** Progress math & round ordering tests pass
 
 ## Phase 8 — Productivity (Dashboard, Calendar, Tasks, Reminders, Search)
-- [ ] Global Calendar (FullCalendar Month/Week/Day/Agenda + manual events + timezone)
-- [ ] Global Tasks page (Today, Upcoming, Overdue, All, Completed, By Company, By Priority)
-- [ ] In-app Reminders & Notifications panel (configurable intervals, deduplication, read/unread)
-- [ ] Global Search (`Ctrl+K` / `Cmd+K`) across all entities
-- [ ] Dashboard (KPIs, Upcoming Events, Today's Prep, Recent Apps, Active On-Campus, Follow-ups)
-- [ ] **Gate:** Calendar aggregation & search tests pass
+- [x] Global Calendar (FullCalendar Month/Week/Day/Agenda + manual events + timezone)
+- [x] Global Tasks page (Today, Upcoming, Overdue, All, Completed, By Company, By Priority)
+- [x] In-app Reminders & Notifications panel (configurable intervals, deduplication, read/unread)
+- [x] Global Search (`Ctrl+K` / `Cmd+K`) across all entities
+- [x] Dashboard (KPIs, Upcoming Events, Today's Prep, Recent Apps, Active On-Campus, Follow-ups)
+- [x] **Gate:** Calendar aggregation & search tests pass
 
 ## Phase 9 — Analytics, Archive/Trash, Import/Export, Backup/Restore, Settings
 - [ ] Analytics module (KPIs, Recharts charts, historical funnel, resume performance, filters)
