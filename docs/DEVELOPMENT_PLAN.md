@@ -77,10 +77,11 @@
 - [x] **Gate:** CSV formula-escape, ZIP path-traversal, and backup/restore round-trip tests pass
 
 ## Phase 10 — Testing & Refinement
-- [x] Unit & component tests (22 tests across 11 files via Vitest + React Testing Library)
-- [ ] Playwright E2E suite (requires live/mocked browser run in CI)
+- [x] Unit & component tests (24 tests across 12 files via Vitest + React Testing Library)
+- [x] Playwright E2E suite (6/6 Desktop + Mobile tests passing via `npm run test:e2e`)
 - [x] Accessibility & reduced-motion audit (`prefers-reduced-motion`, ARIA labels, colour+text status badges)
-- [x] **Gate:** Full `tsc`, `lint`, `vitest`, `build` green
+- [x] Performance check (route-level `React.lazy()` code splitting)
+- [x] **Gate:** Full `tsc`, `lint`, `vitest`, `playwright`, `build` green
 
 ## Phase 11 — Deployment
 - [x] `vercel.json` SPA rewrites & `README.md`
