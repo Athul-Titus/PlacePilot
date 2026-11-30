@@ -1,0 +1,59 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-main: #f5f7fa;
+    --bg-sidebar: #ffffff;
+    --bg-card: #ffffff;
+    --bg-elevated: #eef0f3;
+    --bg-hover: #e4e4e7;
+    --text-primary: #09090b;
+    --text-secondary: #52525b;
+    --text-muted: #71717a;
+    --border: #e4e4e7;
+    --accent: #c5f82a;
+    --accent-fg: #09090b;
+    --accent-accessible: #4d7c0f;
+    --destructive: #dc2626;
+    --destructive-fg: #ffffff;
+  }
+
+  .dark {
+    --bg-main: #09090b;
+    --bg-sidebar: #0d0d0f;
+    --bg-card: #111113;
+    --bg-elevated: #18181b;
+    --bg-hover: #202024;
+    --text-primary: #f5f7fa;
+    --text-secondary: #a1a1aa;
+    --text-muted: #71717a;
+    --border: #27272a;
+    --accent: #c5f82a;
+    --accent-fg: #09090b;
+    --accent-accessible: #c5f82a;
+    --destructive: #ef4444;
+    --destructive-fg: #ffffff;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
