@@ -1,7 +1,8 @@
-import { Bell, LogOut, Menu, Moon, Plus, Search, Sun, User } from 'lucide-react';
+import { LogOut, Menu, Moon, Plus, Search, Sun, User } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/app/ThemeProvider';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { NotificationsPopover } from '@/features/reminders/NotificationsPopover';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -67,9 +68,7 @@ export function Topbar({ onOpenMobileMenu, onOpenQuickAdd, onOpenSearch }: Topba
           <span className="hidden sm:inline">Quick Add</span>
         </Button>
 
-        <Button variant="ghost" size="icon" className="h-8 w-8" aria-label="Notifications">
-          <Bell className="h-4 w-4" />
-        </Button>
+        <NotificationsPopover />
 
         <Button
           variant="ghost"

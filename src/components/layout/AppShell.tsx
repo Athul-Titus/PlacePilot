@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Outlet } from 'react-router-dom';
-import { toast } from 'sonner';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { QuickAddModal } from '@/features/applications/QuickAddModal';
+import { GlobalSearchDialog } from '@/features/search/GlobalSearchDialog';
 
 const SIDEBAR_STORAGE_KEY = 'placepilot-sidebar-collapsed';
 
@@ -14,6 +14,7 @@ export function AppShell() {
   });
   const [mobileOpen, setMobileOpen] = useState(false);
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const toggleCollapse = () => {
     setCollapsed((prev) => {
@@ -36,7 +37,7 @@ export function AppShell() {
         <Topbar
           onOpenMobileMenu={() => setMobileOpen(true)}
           onOpenQuickAdd={() => setQuickAddOpen(true)}
-          onOpenSearch={() => toast.info('Global Search (Ctrl+K) will be wired in Phase 8.')}
+          onOpenSearch={() => setSearchOpen(true)}
         />
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6">
@@ -47,6 +48,7 @@ export function AppShell() {
       </div>
 
       <QuickAddModal open={quickAddOpen} onOpenChange={setQuickAddOpen} />
+      <GlobalSearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
     </div>
   );
 }
