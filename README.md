@@ -16,7 +16,7 @@ A private, high-craft personal placement & job application operating system buil
 
 <br />
 
-![PlacePilot Dashboard Preview](docs/assets/placepilot-banner.jpg)
+![PlacePilot Dashboard Preview](docs/assets/placepilot-dashboard.png)
 
 </div>
 
